@@ -1,9 +1,8 @@
 import requests
 
+url = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ec3ae5e8-de15-40b4-8b42-877756c4a6cc"
 
-url='https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ec3ae5e8-de15-40b4-8b42-877756c4a6cc'
-
-content="""
+content = """
 pytest自动化测试结果
 
 测试时间:xxxxxxxxx<br/>
@@ -15,8 +14,5 @@ pytest自动化测试结果
 
 测试报告地址:www.baidu.com"""
 
-data={
-    "msgtype": "markdown",
-    "markdown": {"content":content}
-}
-requests.post(url,json=data)
+data = {"msgtype": "markdown", "markdown": {"content": content}}
+requests.post(url, json=data)
