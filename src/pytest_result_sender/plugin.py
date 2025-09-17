@@ -11,6 +11,11 @@ data = {
 }
 
 
+def pytest_addoption(parser):
+    parser.addini("send_when", help="什么时候发送，every or on_fai")
+    parser.addini("send_api", help="发送发哦哪里")
+
+
 def pytest_runtest_logreport(report: pytest.TestReport):
     if report.when == "call":
         print("本次用例测试的结果是", report.outcome)
@@ -26,6 +31,9 @@ def pytest_configure(config):
     data["start_time"] = datetime.now()
     """在配置初始化后执行"""
     print(f"\n{datetime.now()} pytest执行开始 ")
+    data["send_when"] = config.getini("send_when")
+    data["send_api"] = config.getini("send_api")
+    print(data["send_when"])
 
 
 def pytest_unconfigure(config):
@@ -38,22 +46,33 @@ def pytest_unconfigure(config):
     # 测试成功率
     data["pass_ratio"] = data["passed"] / data["total"] * 100
     data["pass_ratio"] = f"{data['pass_ratio']:.2f}%"
-    url = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ec3ae5e8-de15-40b4-8b42-877756c4a6cc"
+
+    if data["send_when"] == "on_fail" and data["failed"] == 0:
+        # 如果有失败才发送，没有不发送
+        return
+    if data["send_api"] == "":
+        return
+    url = data["send_api"]
     content = f"""
     pytest自动化测试结果
 
-    测试时间:{data['start_time']}<br/>
-    用例数量:{data['total']}<br/>
-    执行时长:{data['duration']}<br/>
-    测试通过:<font color='green'>{data['passed']}</font><br/>
-    测试失败:<font color='red'>{data['failed']}</font><br/>
-    测试通过率:{data['pass_ratio']}<br/>
+    测试时间:{data['start_time']}
+    用例数量:{data['total']}
+    执行时长:{data['duration']}
+    测试通过:<font color='green'>{data['passed']}</font>
+    测试失败:<font color='red'>{data['failed']}</font>
+    测试通过率:{data['pass_ratio']}
 
     测试报告地址:www.baidu.com
     """
-    data1 = {"msgtype": "markdown", "markdown": {"content": content}}
-    requests.post(url, json=data1)
+    try:
+        requests.post(
+            url, json={"msgtype": "markdown", "markdown": {"content": content}}
+        )
+    except Exception:
+        pass
 
+    data["send_done"] = 1
     # 测试时间要求
 
 
