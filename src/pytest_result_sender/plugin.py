@@ -2,7 +2,7 @@ import time
 from datetime import datetime, timedelta
 import pytest
 from _pytest.reports import TestReport
-
+import requests
 data = {
     "failed": 0,
     "passed": 0,
@@ -33,15 +33,36 @@ def pytest_unconfigure(config):
     #测试成功率
     data['pass_ratio']=data['passed']/data['total']*100
     data['pass_ratio']=f"{data['pass_ratio']:.2f}%"
+    url = 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=ec3ae5e8-de15-40b4-8b42-877756c4a6cc'
+    content = f"""
+    pytest自动化测试结果
 
+    测试时间:{data['start_time']}<br/>
+    用例数量:{data['total']}<br/>
+    执行时长:{data['duration']}<br/>
+    测试通过:<font color='green'>{data['passed']}</font><br/>
+    测试失败:<font color='red'>{data['failed']}</font><br/>
+    测试通过率:{data['pass_ratio']}<br/>
+
+    测试报告地址:www.baidu.com
+    """
+    data1 = {
+        "msgtype": "markdown",
+        "markdown": {'content': content}
+    }
+    requests.post(url, json=data1)
 
 
 
     #测试时间要求
-    assert timedelta(seconds=3)>data['duration']>=timedelta(seconds=2.5)
+#    assert timedelta(seconds=3)>data['duration']>=timedelta(seconds=2.5)
     #测试数量要求
-    assert data['total']==3
-    assert data['passed']==2
-    assert data['failed']==1
-    print(data['pass_ratio'])
-    assert data['pass_ratio']=='66.67%'
+#    assert data['total']==3
+#    assert data['passed']==2
+#    assert data['failed']==1
+#   print(data['pass_ratio'])
+#  assert data['pass_ratio']=='66.67%'
+
+
+
+
