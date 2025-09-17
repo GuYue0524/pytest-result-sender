@@ -55,7 +55,7 @@ exclude='''
 [tool.pdm.scripts]
 check={ composite=[
     "isort .",
-    "black ."
+    "black .",
     "flake8 ."
 ] }
 
